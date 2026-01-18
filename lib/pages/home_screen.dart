@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -8,9 +7,20 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with TickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   int selectedIndex = 1;
+  late TabController tabController;
+  @override
+  void initState() {
+    super.initState();
+    tabController = TabController(length: 3, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    tabController.dispose();
+    super.dispose();
+  }
   List<Widget> tabs = [
     Text("男子", style: TextStyle(fontSize: 12, color: Colors.black)),
     Text("女子", style: TextStyle(fontSize: 12, color: Colors.black)),
@@ -23,6 +33,8 @@ class _HomeScreenState extends State<HomeScreen>
       backgroundColor: selectedIndex == 0 ? Colors.white : Colors.grey[900],
       body: Container(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -41,19 +53,51 @@ class _HomeScreenState extends State<HomeScreen>
               ],
             ),
             SizedBox(height: 10),
-            TabBar(
-              tabs: tabs,
-              controller: TabController(length: 3, vsync: this),
-              indicatorColor: selectedIndex == 0 ? Colors.black45 : Colors.white,
-              unselectedLabelColor:
-                  selectedIndex == 0 ? Colors.black : Colors.white,
-              labelStyle: TextStyle(fontSize: 12),
-              onTap: (index) {
-              },
-            ),
+            _buildListView(),
           ],
         ),
       ),
+    );
+  }
+
+  _buildListView() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.vertical,
+      child: Column(children: [_buildTabView()]),
+    );
+  }
+
+  _buildTabView() {
+    return Container(
+      height: 45.0,
+      margin: const EdgeInsets.only(top: 50),
+      width: MediaQuery.of(context).size.width * 0.5,
+      child: TabBar(
+        tabs: tabs,
+        dividerColor: Colors.transparent,
+        controller: tabController,
+        indicatorColor: Colors.black,
+        labelColor: Colors.black,
+        unselectedLabelColor: Colors.transparent,
+        labelStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        unselectedLabelStyle: TextStyle(fontSize: 14),
+      ),
+    );
+  }
+
+  _buildListViewTab() {
+    return Container(
+      height: 30.0,
+      margin: const EdgeInsets.only(top: 50, left: 20),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: selectedIndex == 0 ? Colors.black45 : Colors.white,
+            width: 1,
+          ),
+        ),
+      ),
+      child: Row(mainAxisAlignment: MainAxisAlignment.start, children: tabs),
     );
   }
 
